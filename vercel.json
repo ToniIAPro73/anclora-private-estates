@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/visita-virtual", "destination": "/index.html" }
+  ]
+}

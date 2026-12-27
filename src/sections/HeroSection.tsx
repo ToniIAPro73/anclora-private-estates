@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { tourCopy } from '../features/virtual-tour/copy';
+import '../features/virtual-tour/home-entry.css';
 
 export function HeroSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const sectionRef = useRef<HTMLElement>(null);
   const heroBgRef = useRef<HTMLDivElement>(null);
   const taglineRef = useRef<HTMLParagraphElement>(null);
@@ -272,6 +275,7 @@ export function HeroSection() {
             {t('search.button')}
           </button>
         </div>
+        <Link to="/visita-virtual" className="vt-home-link">{tourCopy(i18n.resolvedLanguage ?? i18n.language).eyebrow} · {tourCopy(i18n.resolvedLanguage ?? i18n.language).title} →</Link>
       </div>
 
       {/* Hero Down Indicator */}

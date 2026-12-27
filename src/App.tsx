@@ -10,6 +10,7 @@ import { ThemeProvider } from './context/ThemeContext';
 
 // Components
 import { Navbar } from './components/Navbar';
+const VirtualTourPage = lazy(() => import('./features/virtual-tour/VirtualTourPage').then(module => ({ default: module.VirtualTourPage })));
 const CookieBanner = lazy(() =>
   import('./components/CookieBanner').then((module) => ({ default: module.CookieBanner }))
 );
@@ -427,6 +428,7 @@ function App() {
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/visita-virtual" element={<VirtualTourPage />} />
             <Route path="/legal/privacidad" element={<PrivacyPage />} />
             <Route path="/legal/cookies" element={<CookiesPage />} />
             <Route path="/legal/terminos" element={<TermsPage />} />
