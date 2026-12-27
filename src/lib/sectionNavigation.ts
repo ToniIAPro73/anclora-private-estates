@@ -39,7 +39,8 @@ export function sectionPosition(element: HTMLElement, pinLookup?: PinLookup) {
   const pin = pinLookup?.(element)
   const heading = element.querySelector<HTMLElement>('h2')
   const header = document.querySelector<HTMLElement>('.site-header, .vt-header')
-  const headerHeight = header?.offsetHeight ?? 70
+  const isMobile = window.matchMedia('(max-width: 768px)').matches
+  const headerHeight = isMobile ? 72 : Math.min(header?.offsetHeight ?? 70, 70)
   // On small screens the pinned sections become flowing layouts. Start at
   // the section so the introductory image and heading remain accessible.
   const isPinnedLayout = element.classList.contains('section-pinned')
@@ -48,10 +49,11 @@ export function sectionPosition(element: HTMLElement, pinLookup?: PinLookup) {
   const anchor = element.id === 'contact'
     ? (element.firstElementChild as HTMLElement | null) ?? element
     : !isPinnedLayout && heading ? heading.parentElement ?? heading : element
+  const gap = element.id === 'footer' ? 0 : 24
   return framedSectionPosition({
     top: layoutTop(anchor),
-    header: Math.min(headerHeight, 70),
-    gap: 24,
+    header: headerHeight,
+    gap,
     max: document.documentElement.scrollHeight - window.innerHeight,
     pin,
   })
@@ -71,6 +73,7 @@ export function scrollToPosition(top: number) {
 
 export async function navigateToSection(id: string, usePins = false) {
   let element = document.getElementById(id)
+  const wasDeferred = !element
   if (!element) {
     window.dispatchEvent(new Event('anclora:reveal-deferred-sections'))
     for (let attempt = 0; attempt < 160 && !element; attempt++) {
@@ -80,8 +83,20 @@ export async function navigateToSection(id: string, usePins = false) {
     }
   }
   if (!element) return
+  if (wasDeferred) {
+    // Wait for lazy sibling sections and their ScrollTrigger pin spacers to settle.
+    await new Promise(resolve => window.setTimeout(resolve, 250))
+  }
   const lookup = usePins ? await loadPinLookup() : undefined
-  // Allow newly mounted sections and their pin spacers to settle.
   await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
-  scrollToPosition(sectionPosition(element, lookup))
+  const target = sectionPosition(element, lookup)
+  scrollToPosition(target)
+  if (wasDeferred) {
+    window.setTimeout(() => {
+      const current = document.getElementById(id)
+      if (!current) return
+      const settled = sectionPosition(current, lookup)
+      if (Math.abs(settled - target) > 8) scrollToPosition(settled)
+    }, 350)
+  }
 }

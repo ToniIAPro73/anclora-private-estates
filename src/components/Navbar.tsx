@@ -320,7 +320,15 @@ export function Navbar() {
               </button>
 
               <div className="premium-menu-brand">
-                <PrivateEstatesLogo className="premium-menu-brand-logo" />
+                <span className="premium-menu-brand-crop">
+                  <img
+                    src="/logos/anclora-private-estates-texto.webp"
+                    alt={t('menuOverlay.brand')}
+                    className="premium-menu-brand-logo"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </span>
               </div>
 
               <div className="premium-menu-header-meta">

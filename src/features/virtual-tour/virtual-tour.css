@@ -29,7 +29,7 @@
   min-height: 44px; border: 1px solid var(--vt-line); background: var(--vt-surface);
   color: var(--vt-text); border-radius: 4px; padding: 0 12px;
 }
-.vt-content { width: min(100% - clamp(32px, 8vw, 144px), 1540px); margin: 0 auto; padding: clamp(24px, 3.5vw, 56px) 0 36px; }
+.vt-content { width: min(100% - clamp(32px, 8vw, 144px), 1540px); margin: 0 auto; padding: clamp(24px, 3.5vw, 56px) 0 88px; }
  .vt-intro {
   display: flex; flex-direction: column; align-items: flex-start;
   gap: 20px; margin-bottom: clamp(24px, 3vw, 48px);
@@ -77,9 +77,21 @@
 .vt-stop-list button[aria-current], .vt-view-list button[aria-pressed=true], .vt-intents button[aria-pressed=true] {
   border-color: var(--vt-gold); background: rgba(212,175,55,.12); color: var(--vt-light);
 }
-.vt-footer-nav { justify-content: space-between; gap: 10px; padding-top: 16px; }
-.vt-footer-nav button { gap: 8px; }
-.vt-footer-nav p { gap: 8px; margin: 0; font-size: .85rem; color: rgba(245,245,240,.75); }
+.vt-footer-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; padding-top: 16px;
+}
+.vt-footer-nav button {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; white-space: nowrap; flex-shrink: 0;
+}
+.vt-footer-nav button svg { flex-shrink: 0; }
+.vt-footer-nav p {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; margin: 0; font-size: .85rem; color: rgba(245,245,240,.75);
+  text-align: center; min-width: 0;
+}
+.vt-footer-nav p svg { flex-shrink: 0; color: var(--vt-light); }
 .vt-image-error { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center; }
 .vt-image-error button { color: var(--vt-light); text-decoration: underline; }
 /* The tour uses the same surface, typography and field tokens as APE. */
@@ -178,7 +190,9 @@ body:has(.vt-dialog[open]) { overflow: hidden; }
   .vt-stage-index, .vt-zoom-controls { position: static; margin-top: 8px; }
   .vt-zoom-controls button { width: 44px; min-height: 44px; }
   .vt-zoom-controls span { min-width: 32px; font-size: .75rem; }
-  .vt-footer-nav p { display: none; }
+  .vt-footer-nav { gap: 10px; }
+  .vt-footer-nav p { order: -1; flex: 1 0 100%; font-size: .8rem; padding-bottom: 2px; }
+  .vt-footer-nav button { flex: 1 1 auto; padding: 0 14px; font-size: .88rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vt-page *, .vt-page *::before, .vt-page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -188,9 +202,12 @@ body:has(.vt-dialog[open]) { overflow: hidden; }
   position: fixed; right: 16px; bottom: 20px; z-index: 900;
 }
 .vt-scroll-navigation .scroll-navigation { pointer-events: auto; }
-.vt-tour-controls { min-height: calc(100dvh - 70px); padding-bottom: 20px; }
+.vt-tour-controls { padding-bottom: 16px; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  .vt-tour-controls { padding-right: 52px; }
+}
 @media (max-width: 767px) {
-  .vt-scroll-navigation { right: 8px; bottom: 12px; }
-  .vt-scroll-navigation .scroll-navigation { flex-direction: row; }
-  .vt-content { padding-bottom: 72px; }
+  .vt-scroll-navigation { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .vt-scroll-navigation .scroll-navigation { flex-direction: row; gap: 8px; }
+  .vt-content { padding-bottom: 84px; }
 }
