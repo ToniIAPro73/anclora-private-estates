@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { tourCopy } from '../features/virtual-tour/copy';
+import { Map } from 'lucide-react';
+import { headerCopy } from '../features/virtual-tour/header-copy';
 import '../features/virtual-tour/home-entry.css';
 
 export function HeroSection() {
@@ -275,7 +276,9 @@ export function HeroSection() {
             {t('search.button')}
           </button>
         </div>
-        <Link to="/visita-virtual" className="vt-home-link">{tourCopy(i18n.resolvedLanguage ?? i18n.language).eyebrow} · {tourCopy(i18n.resolvedLanguage ?? i18n.language).title} →</Link>
+        <Link to="/visita-virtual" className="btn-anclora-premium vt-home-link">
+          <Map aria-hidden="true" />{headerCopy(i18n.resolvedLanguage ?? i18n.language).entry}
+        </Link>
       </div>
 
       {/* Hero Down Indicator */}

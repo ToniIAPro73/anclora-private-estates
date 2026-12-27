@@ -1,7 +1,6 @@
-.vt-home-link {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
-  margin-top: 20px; padding: 6px 16px; border: 1px solid rgba(230,201,110,.65);
-  border-radius: 4px; color: #f5f5f0; background: rgba(7,37,47,.72);
-  text-decoration: none; font-size: .9rem;
+.vt-home-link.btn-anclora-premium {
+  margin-top: 20px;
+  min-width: 220px;
+  height: 54px;
+  padding: 12px 30px;
 }
-.vt-home-link:hover, .vt-home-link:focus-visible { border-color: #e6c96e; color: #e6c96e; }

@@ -4,6 +4,7 @@ import { ensureLanguageResources } from '../i18n';
 import { buildMenuGroups } from './menuOverlayConfig';
 import { getDataLabPortalUrl, getNexusLoginUrl, getPartnerPortalUrl } from '../lib/privateAreaAccess';
 import { GlobalPreferencesTrigger } from './GlobalPreferencesTrigger';
+import { PrivateEstatesLogo } from './PrivateEstatesLogo';
 
 export function Navbar() {
   const pendingScrollTargetKey = 'anclora:pending-scroll-target';
@@ -400,24 +401,12 @@ export function Navbar() {
                   padding: isScrolled ? '4px 12px' : '6px 14px'
                 }}
               >
-                <img
-                  src="/logos/anclora-private-estates-exp.png"
-                  alt="Anclora Private Estates"
-                  loading="eager"
-                  decoding="async"
-                  className={`transition-[all] [transition-duration:800ms] object-contain group-hover:scale-[1.05] group-hover:brightness-[1.2] ${
+                <PrivateEstatesLogo
+                  className={`transition-[all] [transition-duration:800ms] group-hover:scale-[1.05] ${
                     isMobileViewport
-                      ? isScrolled
-                        ? 'h-[28px] sm:h-[32px]'
-                        : 'h-[32px] sm:h-[36px]'
-                      : isScrolled
-                        ? 'h-[45px]'
-                        : 'h-[55px]'
+                      ? isScrolled ? 'h-[28px] sm:h-[32px]' : 'h-[32px] sm:h-[36px]'
+                      : isScrolled ? 'h-[45px]' : 'h-[55px]'
                   }`}
-                  style={{
-                    filter: 'drop-shadow(0 2px 10px rgba(0,0,0,0.5))',
-                    transitionTimingFunction: 'cubic-bezier(0.19, 1, 0.22, 1)',
-                  }}
                 />
               </a>
             </div>

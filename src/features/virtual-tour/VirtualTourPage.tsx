@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Crosshair, Minus, Plus, RotateCcw, MessageSquare } from 'lucide-react'
-import { ACTIVE_LOCALES, ANCLORA_LOCALE_LABELS, normalizeActiveLocale } from '../../lib/ancloraLanguageToggle'
+import { ArrowLeft, ArrowRight, Crosshair, Minus, Plus, RotateCcw, MessageSquare, DoorOpen } from 'lucide-react'
+import { normalizeActiveLocale } from '../../lib/ancloraLanguageToggle'
+import { GlobalPreferencesTrigger } from '../../components/GlobalPreferencesTrigger'
+import { PrivateEstatesLogo } from '../../components/PrivateEstatesLogo'
+import { headerCopy } from './header-copy'
 import { ensureLanguageResources } from '../../i18n'
 import { TOUR_STOPS, clampPan, nextView } from './tour'
 import { tourCopy } from './copy'
@@ -20,6 +23,7 @@ export function VirtualTourPage() {
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [contactOpen, setContactOpen] = useState(false)
+  const [headerScrolled, setHeaderScrolled] = useState(false)
   const [imageError, setImageError] = useState(false)
   const [imageVersion, setImageVersion] = useState(0)
   const stage = useRef<HTMLDivElement>(null)
@@ -27,6 +31,19 @@ export function VirtualTourPage() {
   const gesture = useRef<{ id: number; x: number; y: number; panX: number; panY: number } | null>(null)
   const stop = TOUR_STOPS[stopIndex]
   const view = stop.views[viewIndex]
+
+  useEffect(() => {
+    const updateHeader = () => setHeaderScrolled(window.scrollY > 50)
+    updateHeader()
+    window.addEventListener('scroll', updateHeader, { passive: true })
+    return () => window.removeEventListener('scroll', updateHeader)
+  }, [])
+
+  async function changeLanguage(languageCode: string) {
+    const locale = await ensureLanguageResources(languageCode)
+    await i18n.changeLanguage(locale)
+    window.localStorage.setItem('i18nextLng', locale)
+  }
 
   useEffect(() => {
     const next = stop.views[viewIndex + 1] ?? TOUR_STOPS[stopIndex + 1]?.views[TOUR_STOPS[stopIndex + 1]?.defaultView]
@@ -83,25 +100,26 @@ export function VirtualTourPage() {
 
   return (
     <main className="vt-page">
-      <header className="vt-header">
-        <Link to="/" className="vt-brand"><img src="/logos/anclora-private-estates.png" alt="" /><span>Anclora <small>Private Estates</small></span></Link>
-        <div className="vt-header-actions">
-          <Link to="/" className="vt-back"><ArrowLeft size={17} /> {copy.home}</Link>
-          <label className="vt-language"><span className="vt-sr-only">{copy.language}</span>
-            <select value={language} onChange={async event => {
-              const locale = await ensureLanguageResources(event.target.value)
-              await i18n.changeLanguage(locale)
-              window.localStorage.setItem('i18nextLng', locale)
-            }}>
-              {ACTIVE_LOCALES.map(locale => <option key={locale} value={locale}>{ANCLORA_LOCALE_LABELS[locale].nativeName}</option>)}
-            </select>
-          </label>
+      <header className={`site-header vt-header ${headerScrolled ? 'vt-header-scrolled' : ''}`}>
+        <div className="vt-header-left">
+          <Link to="/" className="btn-anclora-premium vt-exit"><DoorOpen aria-hidden="true" />{headerCopy(language).exit}</Link>
+        </div>
+        <Link to="/" className="logo-container-premium group vt-header-brand" aria-label="Anclora Private Estates">
+          <PrivateEstatesLogo className="vt-header-logo group-hover:scale-[1.05]" />
+        </Link>
+        <div className="vt-header-right">
+          <div className="hidden md:flex">
+            <GlobalPreferencesTrigger currentLanguage={language} onLanguageChange={changeLanguage} />
+          </div>
+          <div className="md:hidden">
+            <GlobalPreferencesTrigger currentLanguage={language} onLanguageChange={changeLanguage} compact />
+          </div>
         </div>
       </header>
       <div className="vt-content">
         <div className="vt-intro">
           <div><p className="vt-kicker">{copy.eyebrow} · Mallorca</p><h1>{copy.title}</h1><p className="vt-subtitle">{copy.subtitle}</p></div>
-          <button type="button" className="vt-primary" onClick={e => openContact(e.currentTarget)}><MessageSquare size={18} />{copy.consult}</button>
+          <button type="button" className="btn-anclora-premium vt-consult" onClick={e => openContact(e.currentTarget)}><MessageSquare size={18} />{copy.consult}</button>
         </div>
         <div className="vt-viewer"><div ref={stage} className={'vt-stage' + (zoom > 1 ? ' vt-stage-zoomed' : '')} tabIndex={0}
           role="region" aria-label={stopNames[stopIndex] + ' · ' + view.direction}

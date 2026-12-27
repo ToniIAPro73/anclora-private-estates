@@ -10,6 +10,10 @@ type Props = { language: string; stop: string; view: string; onClose: () => void
 export function TourContactDialog({ language, stop, view, onClose }: Props) {
   const copy = tourCopy(language)
   const dialog = useRef<HTMLDialogElement>(null)
+  const details = useRef<HTMLDivElement>(null)
+  const review = useRef<HTMLDivElement>(null)
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 600px), (max-height: 650px)').matches)
+  const [step, setStep] = useState<1 | 2>(1)
   const requestId = useRef('')
   const [intent, setIntent] = useState<InquiryIntent>('buy')
   const [name, setName] = useState('')
@@ -25,7 +29,16 @@ export function TourContactDialog({ language, stop, view, onClose }: Props) {
   const leadUrl = import.meta.env.VITE_ANCLORA_NEXUS_PUBLIC_LEAD_URL || (base ? base + '/api/public/intake/commercial-leads' : '')
   const partnerUrl = base ? base + '/api/public/access-requests' : ''
   const configured = Boolean(siteKey && (intent === 'partner' ? partnerUrl : leadUrl && orgId))
-  const { captchaToken, captchaContainerRef, resetCaptcha } = useTurnstile(siteKey, 'private_estates_virtual_tour')
+  const { captchaToken, captchaContainerRef, resetCaptcha } = useTurnstile(
+    !compact || step === 2 ? siteKey : '', 'private_estates_virtual_tour'
+  )
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 600px), (max-height: 650px)')
+    const update = () => setCompact(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
 
   useEffect(() => {
     const element = dialog.current
@@ -33,8 +46,21 @@ export function TourContactDialog({ language, stop, view, onClose }: Props) {
     return () => { if (element?.open) element.close() }
   }, [])
 
+  useEffect(() => {
+    if (!compact || step === 1) return
+    review.current?.focus({ preventScroll: true })
+  }, [compact, step])
+
+  function nextStep() {
+    const fields = details.current?.querySelectorAll<HTMLInputElement>('input')
+    if (!fields) return
+    for (const field of fields) if (!field.reportValidity()) return
+    setStep(2)
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (compact && step === 1) { nextStep(); return }
     if (!configured || !captchaToken || !consent || status === 'sending') return
     setStatus('sending')
     try {
@@ -65,34 +91,49 @@ export function TourContactDialog({ language, stop, view, onClose }: Props) {
         <p className="vt-kicker">Anclora Private Estates · {stop}</p>
         <h2 id="vt-dialog-title">{copy.contactTitle}</h2>
         {status === 'success' ? (
-          <div role="status"><p>{copy.success}</p><button className="vt-primary" onClick={onClose}>{copy.close}</button></div>
+          <div role="status"><p>{copy.success}</p><button className="btn-anclora-premium vt-primary" onClick={onClose}>{copy.close}</button></div>
         ) : (
           <form onSubmit={submit}>
-            <p>{copy.contactIntro}</p>
-            <div className="vt-intents" role="group" aria-label={copy.contactIntro}>
-              {(['buy', 'sell', 'invest', 'valuation', 'partner'] as const).map(item => (
-                <button key={item} type="button" aria-pressed={intent === item} disabled={status === 'sending'}
-                  onClick={() => { setIntent(item); setZone(''); setStatus('idle'); requestId.current = '' }}>
-                  {copy[item]}
+            {(!compact || step === 1) && (
+              <div ref={details} className="vt-dialog-details">
+                <p>{copy.contactIntro}</p>
+                <div className="vt-intents" role="group" aria-label={copy.contactIntro}>
+                  {(['buy', 'sell', 'invest', 'valuation', 'partner'] as const).map(item => (
+                    <button key={item} type="button" aria-pressed={intent === item} disabled={status === 'sending'}
+                      onClick={() => { setIntent(item); setZone(''); setStatus('idle'); requestId.current = '' }}>
+                      {copy[item]}
+                    </button>
+                  ))}
+                </div>
+                {intent === 'partner' && <p className="vt-note">{copy.partnerNote}</p>}
+                <label>{copy.name}<input className="input-anclora" required maxLength={150} autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></label>
+                <label>{copy.email}<input className="input-anclora" required type="email" maxLength={254} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
+                <label>{copy.phone}<input className="input-anclora" type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} /></label>
+                {(intent === 'buy' || intent === 'sell' || intent === 'valuation') &&
+                  <label>{copy.zone}<input className="input-anclora" maxLength={200} value={zone} onChange={e => setZone(e.target.value)} /></label>}
+              </div>
+            )}
+            {(!compact || step === 2) && (
+              <div ref={review} className="vt-dialog-review" tabIndex={-1}>
+                <label>{copy.message}<textarea className="input-anclora" required minLength={20} maxLength={3000} rows={3} value={message} onChange={e => setMessage(e.target.value)} /></label>
+                <label className="vt-consent"><input required type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
+                  <span>{copy.consent} <a href="/legal/privacidad" target="_blank" rel="noreferrer">{copy.privacy}</a></span>
+                </label>
+                {siteKey && <div ref={captchaContainerRef} className="vt-captcha" />}
+                {!configured && <p className="vt-note" role="status">{copy.unavailable}</p>}
+                {status === 'error' && <p role="alert" className="vt-error">{copy.error}</p>}
+              </div>
+            )}
+            <div className="vt-dialog-actions">
+              {compact && step === 2 && <button type="button" className="vt-secondary" disabled={status === 'sending'} onClick={() => { resetCaptcha(); setStep(1) }}>{copy.previous}</button>}
+              {compact && step === 1 ? (
+                <button type="button" className="btn-anclora-premium vt-primary" onClick={nextStep}>{copy.next}</button>
+              ) : (
+                <button type="submit" className="btn-anclora-premium vt-primary" disabled={!configured || !captchaToken || status === 'sending'}>
+                  {status === 'sending' ? copy.sending : copy.send}
                 </button>
-              ))}
+              )}
             </div>
-            {intent === 'partner' && <p className="vt-note">{copy.partnerNote}</p>}
-            <label>{copy.name}<input required maxLength={150} autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></label>
-            <label>{copy.email}<input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
-            <label>{copy.phone}<input type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} /></label>
-            {(intent === 'buy' || intent === 'sell' || intent === 'valuation') &&
-              <label>{copy.zone}<input maxLength={200} value={zone} onChange={e => setZone(e.target.value)} /></label>}
-            <label>{copy.message}<textarea required minLength={20} maxLength={3000} rows={3} value={message} onChange={e => setMessage(e.target.value)} /></label>
-            <label className="vt-consent"><input required type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
-              <span>{copy.consent} <a href="/legal/privacidad" target="_blank" rel="noreferrer">{copy.privacy}</a></span>
-            </label>
-            {siteKey && <div ref={captchaContainerRef} className="vt-captcha" />}
-            {!configured && <p className="vt-note" role="status">{copy.unavailable}</p>}
-            {status === 'error' && <p role="alert" className="vt-error">{copy.error}</p>}
-            <button type="submit" className="vt-primary" disabled={!configured || !captchaToken || status === 'sending'}>
-              {status === 'sending' ? copy.sending : copy.send}
-            </button>
           </form>
         )}
       </div>

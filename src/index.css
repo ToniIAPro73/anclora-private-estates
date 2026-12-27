@@ -281,6 +281,26 @@
     transition: var(--transition-premium);
   }
 
+  .ape-logo-crop {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    flex: none;
+    aspect-ratio: 1390 / 483;
+    transition: var(--transition-premium);
+  }
+
+  .ape-logo-crop img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,0.5));
+    transition: var(--transition-premium);
+  }
+
   .logo-container-premium:hover {
     border-color: var(--anclora-gold);
     transform: scale(1.05);
