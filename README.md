@@ -45,6 +45,7 @@ Anclora Private Estates es la marca ultra premium de bienes raíces de lujo del 
 - Sistema de componentes accesible (Radix UI)
 - Formularios validados (React Hook Form + Zod)
 - Soporte multi-idioma (11 idiomas en producción)
+- Visita virtual exterior (`/visita-virtual`): Recorrido 01 (`P01`–`P03`, 10 vistas) con diseño de viewport único y copias de assets en `public/virtual-tour/` cuyo origen canónico de masters `.blend`, renders y guías reside en `anclora-private-estates-3D`
 
 ## Stack tecnológico
 
