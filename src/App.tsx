@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -67,15 +67,6 @@ type ScrollTriggerInstance = {
 
 type ScrollTriggerApi = {
   getAll: () => ScrollTriggerInstance[];
-  maxScroll: (target: Window) => number;
-  create: (config: {
-    snap: {
-      snapTo: (value: number) => number;
-      duration: { min: number; max: number };
-      delay: number;
-      ease: string;
-    };
-  }) => { kill: () => void };
   refresh: () => void;
 };
 
@@ -96,7 +87,6 @@ function HomePage() {
   const [cookieModalOpen, setCookieModalOpen] = useState(false);
   const [mountCookieBanner, setMountCookieBanner] = useState(false);
   const [showDeferredSections, setShowDeferredSections] = useState(false);
-  const globalSnapRef = useRef<{ kill: () => void } | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setMountCookieBanner(true), 1300);
@@ -235,64 +225,6 @@ function HomePage() {
       window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
     };
 
-    // Initialize global snap for pinned sections
-    const setupGlobalSnap = () => {
-      if (!scrollTriggerApi) return;
-
-      globalSnapRef.current?.kill();
-      globalSnapRef.current = null;
-
-      const pinned = scrollTriggerApi
-        .getAll()
-        .filter((st) => st.vars.pin)
-        .sort((a, b) => a.start - b.start);
-
-      if (pinned.length === 0) return;
-
-      let maxScroll = 0;
-      try {
-        maxScroll = scrollTriggerApi.maxScroll(window);
-      } catch {
-        const root = document.documentElement;
-        maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
-      }
-
-      if (!Number.isFinite(maxScroll) || maxScroll <= 0) return;
-
-      const pinnedRanges = pinned.map((st) => ({
-        start: st.start / maxScroll,
-        end: (st.end ?? st.start) / maxScroll,
-        center: (st.start + ((st.end ?? st.start) - st.start) * 0.5) / maxScroll,
-      }));
-      let lastValue = 0;
-
-      globalSnapRef.current = scrollTriggerApi.create({
-        snap: {
-          snapTo: (value: number) => {
-            const activeRange = pinnedRanges.find(
-              (r: { start: number; end: number; center: number }) => value >= r.start - 0.02 && value <= r.end + 0.02
-            );
-            if (!activeRange) return value;
-
-            // Avoid jitter: only snap near the section center and never against scroll direction.
-            const direction = value >= lastValue ? 1 : -1;
-            lastValue = value;
-
-            const distanceToCenter = activeRange.center - value;
-            if (Math.abs(distanceToCenter) > 0.06) return value;
-
-            if (direction > 0) {
-              return distanceToCenter > 0 ? activeRange.center : value;
-            }
-            return distanceToCenter < 0 ? activeRange.center : value;
-          },
-          duration: { min: 0.15, max: 0.35 },
-          delay: 0,
-          ease: 'power2.out',
-        },
-      });
-    };
-
     // Delay to ensure all ScrollTriggers are created
     const currentY = window.scrollY;
     const activeSection = getActiveSection();
@@ -323,17 +255,13 @@ function HomePage() {
       const anchorSection = storedAnchor
         ? (document.querySelector(storedAnchor) as HTMLElement | null)
         : null;
-      restoreSection(anchorSection ?? activeSection, fallbackY, exactOffset, pinnedProgress);
-      // Re-enable global snap after restoring position to avoid transition flicker.
-      requestAnimationFrame(() => {
-        setupGlobalSnap();
+      if (wasLangSwitching) {
+        restoreSection(anchorSection ?? activeSection, fallbackY, exactOffset, pinnedProgress);
         requestAnimationFrame(() => {
-          if (wasLangSwitching) {
-            document.documentElement.removeAttribute('data-lang-switching');
-            sessionStorage.removeItem('anclora:lang-switching');
-          }
+          document.documentElement.removeAttribute('data-lang-switching');
+          sessionStorage.removeItem('anclora:lang-switching');
         });
-      });
+      }
       sessionStorage.removeItem('anclora:lang-anchor');
       sessionStorage.removeItem('anclora:lang-y');
       sessionStorage.removeItem('anclora:lang-offset');
@@ -351,8 +279,6 @@ function HomePage() {
       isDisposed = true;
       if (timerId !== null) clearTimeout(timerId);
       clearTimeout(failsafe);
-      globalSnapRef.current?.kill();
-      globalSnapRef.current = null;
     };
   }, [i18n.language]);
 

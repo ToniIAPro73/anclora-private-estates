@@ -16,14 +16,45 @@ export function currentSectionIndex(positions: readonly number[], scrollY: numbe
   return index
 }
 
+export function framedSectionPosition({ top, header, gap, max, pin }: {
+  top: number; header: number; gap: number; max: number; pin?: PinRange
+}) {
+  const target = pin ? pin.start + Math.max(0, pin.end - pin.start) * 0.42 : top - header - gap
+  return Math.max(0, Math.min(target, Math.max(0, max)))
+}
+
+// Layout offsets exclude temporary GSAP transforms on headings.
+function layoutTop(element: HTMLElement) {
+  let top = 0
+  let node: HTMLElement | null = element
+  while (node) {
+    top += node.offsetTop
+    node = node.offsetParent as HTMLElement | null
+  }
+  return top
+}
+
 export function sectionPosition(element: HTMLElement, pinLookup?: PinLookup) {
   if (element.id === 'hero' || element.id === 'tour-hero') return 0
   const pin = pinLookup?.(element)
-  if (pin) return pin.start + (pin.end - pin.start) * 0.42
-  const headerHeight = window.matchMedia('(max-width: 768px)').matches ? 72 : 70
-  const top = window.scrollY + element.getBoundingClientRect().top - headerHeight - 8
-  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-  return Math.max(0, Math.min(top, max))
+  const heading = element.querySelector<HTMLElement>('h2')
+  const header = document.querySelector<HTMLElement>('.site-header, .vt-header')
+  const headerHeight = header?.offsetHeight ?? 70
+  // On small screens the pinned sections become flowing layouts. Start at
+  // the section so the introductory image and heading remain accessible.
+  const isPinnedLayout = element.classList.contains('section-pinned')
+  // Contact's heading sits inside a bottom-aligned image overlay. Its
+  // section content starts above that overlay and must remain visible.
+  const anchor = element.id === 'contact'
+    ? (element.firstElementChild as HTMLElement | null) ?? element
+    : !isPinnedLayout && heading ? heading.parentElement ?? heading : element
+  return framedSectionPosition({
+    top: layoutTop(anchor),
+    header: Math.min(headerHeight, 70),
+    gap: 24,
+    max: document.documentElement.scrollHeight - window.innerHeight,
+    pin,
+  })
 }
 
 export async function loadPinLookup(): Promise<PinLookup> {
@@ -43,6 +74,7 @@ export async function navigateToSection(id: string, usePins = false) {
   if (!element) {
     window.dispatchEvent(new Event('anclora:reveal-deferred-sections'))
     for (let attempt = 0; attempt < 160 && !element; attempt++) {
+      if (attempt % 5 === 0) window.dispatchEvent(new Event('anclora:reveal-deferred-sections'))
       await new Promise(resolve => window.setTimeout(resolve, 50))
       element = document.getElementById(id)
     }

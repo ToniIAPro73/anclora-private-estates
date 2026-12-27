@@ -146,12 +146,7 @@ export function HeroSection() {
 
   const scrollToNextSection = () => { void navigateToSection('properties', true); };
 
-  const handleSearch = () => {
-    const element = document.querySelector('#properties');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const handleSearch = () => { void navigateToSection('properties', true); };
 
   return (
     <section

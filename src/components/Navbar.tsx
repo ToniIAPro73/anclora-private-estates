@@ -6,16 +6,15 @@ import { ensureLanguageResources } from '../i18n';
 import { buildMenuGroups } from './menuOverlayConfig';
 import { getDataLabPortalUrl, getNexusLoginUrl, getPartnerPortalUrl } from '../lib/privateAreaAccess';
 import { GlobalPreferencesTrigger } from './GlobalPreferencesTrigger';
+import { navigateToSection } from '../lib/sectionNavigation';
 import { PrivateEstatesLogo } from './PrivateEstatesLogo';
 
 export function Navbar() {
-  const pendingScrollTargetKey = 'anclora:pending-scroll-target';
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeMenuGroup, setActiveMenuGroup] = useState<string | null>(null);
-  const scrollToSectionRef = useRef<(href: string) => void>(() => {});
   const hasHandledDeepLinkRef = useRef(false);
   const previousMenuOpenRef = useRef(false);
   const [isMobileViewport, setIsMobileViewport] = useState(() => {
@@ -86,25 +85,6 @@ export function Navbar() {
       window.history.replaceState({}, '', nextUrl);
     }
   }, [i18n]);
-
-  useEffect(() => {
-    const reconcilePendingNavigation = () => {
-      const pendingHref = sessionStorage.getItem(pendingScrollTargetKey);
-      if (!pendingHref) return;
-
-      const target = document.querySelector(pendingHref) as HTMLElement | null;
-      if (!target) {
-        window.dispatchEvent(new Event('anclora:reveal-deferred-sections'));
-        return;
-      }
-
-      sessionStorage.removeItem(pendingScrollTargetKey);
-      scrollToSectionRef.current(pendingHref);
-    };
-
-    const intervalId = window.setInterval(reconcilePendingNavigation, 150);
-    return () => window.clearInterval(intervalId);
-  }, [pendingScrollTargetKey]);
 
   const getScrollTrigger = async () => {
     const module = await import('gsap/ScrollTrigger');
@@ -180,135 +160,13 @@ export function Navbar() {
   };
 
   const scrollToSection = (href: string) => {
-    const performScroll = async () => {
-      const jumpTo = (y: number) => {
-        const targetY = Math.max(0, y);
-        const root = document.documentElement;
-        const body = document.body;
-        const previousRootBehavior = root.style.scrollBehavior;
-        const previousBodyBehavior = body.style.scrollBehavior;
-
-        // Force instant jump even when global CSS sets `scroll-behavior: smooth`.
-        root.style.scrollBehavior = 'auto';
-        body.style.scrollBehavior = 'auto';
-
-        window.scrollTo({ top: targetY, left: 0, behavior: 'auto' });
-        root.scrollTop = targetY;
-        body.scrollTop = targetY;
-
-        requestAnimationFrame(() => {
-          root.style.scrollBehavior = previousRootBehavior;
-          body.style.scrollBehavior = previousBodyBehavior;
-        });
-      };
-
-      const resolveElement = async () => {
-        const maxWaitMs = 8000;
-        const pollIntervalMs = 50;
-        const startedAt = performance.now();
-        let lastRevealRequestAt = -Infinity;
-
-        while (performance.now() - startedAt < maxWaitMs) {
-          const target = document.querySelector(href) as HTMLElement | null;
-          if (target) return target;
-
-          // Ask HomePage to mount deferred sections; keep retrying in case
-          // the listener is not attached yet on a hard reload.
-          const now = performance.now();
-          if (now - lastRevealRequestAt >= 250) {
-            window.dispatchEvent(new Event('anclora:reveal-deferred-sections'));
-            lastRevealRequestAt = now;
-          }
-
-          await new Promise<void>((resolve) => {
-            window.setTimeout(() => resolve(), pollIntervalMs);
-          });
-        }
-
-        return null;
-      };
-
-      const element = await resolveElement();
-      if (!element) {
-        sessionStorage.setItem(pendingScrollTargetKey, href);
-        return;
-      }
-
-      sessionStorage.removeItem(pendingScrollTargetKey);
-
-      const elementNode = element as HTMLElement;
-      const pinSpacer = elementNode.closest('.pin-spacer') as HTMLElement | null;
-      const anchorTop = pinSpacer
-        ? pinSpacer.offsetTop
-        : window.scrollY + elementNode.getBoundingClientRect().top;
-
-      const headerHeight = isScrolled ? 70 : 90;
-      const viewportAvailable = window.innerHeight - headerHeight;
-      const targetTop = anchorTop;
-
-      let top = targetTop - headerHeight - 10;
-
-      if (href === '#contact') {
-        // Target framing based on approved visual reference.
-        jumpTo(targetTop - headerHeight + 86);
-        return;
-      }
-
-      if (href === '#properties' || href === '#invest' || href === '#neighborhood') {
-        // Pinned section: use the actual ScrollTrigger range and jump into the stable zone.
-        const ScrollTrigger = await getScrollTrigger();
-        const st = ScrollTrigger.getAll().find((trigger) => {
-          const triggerEl = trigger.vars.trigger as Element | undefined;
-          return triggerEl === elementNode;
-        });
-
-        if (st) {
-          const span = Math.max(0, (st.end ?? st.start) - st.start);
-          top = st.start + span * 0.42;
-        } else {
-          // Fallback if trigger is not available yet.
-          top = targetTop - headerHeight - 10;
-        }
-      } else if (href === '#valuation') {
-        // Center the valuation form card in visible viewport so bottom is never clipped.
-        const formCard = document.querySelector('#valuation-form-card') as HTMLElement | null;
-        if (formCard) {
-          const formTop = window.scrollY + formCard.getBoundingClientRect().top;
-          const centeredOffset = Math.max(0, (viewportAvailable - formCard.offsetHeight) / 2);
-          top = formTop - headerHeight - centeredOffset;
-        } else {
-          top = targetTop - headerHeight - 10;
-        }
-      } else if (href === '#philosophy') {
-        // Push a bit deeper to avoid showing Hero strip at the top.
-        top = targetTop - headerHeight + 120;
-      } else if (href === '#insights') {
-        // Target framing based on approved visual reference.
-        top = targetTop - headerHeight + 120;
-      } else if (href === '#about') {
-        // Land on the first meaningful content block instead of section padding.
-        const firstCard = elementNode.querySelector('.card-premium') as HTMLElement | null;
-        if (firstCard) {
-          const cardTop = window.scrollY + firstCard.getBoundingClientRect().top;
-          top = cardTop - headerHeight - 18;
-        } else {
-          top = targetTop - headerHeight - 10;
-        }
-      }
-
-      jumpTo(top);
-    };
-
-    if (isMenuOpen) {
-      setIsMenuOpen(false);
-      requestAnimationFrame(() => requestAnimationFrame(() => { void performScroll(); }));
-      return;
-    }
-
-    void performScroll();
+    if (isMenuOpen) setIsMenuOpen(false);
+    // Wait for the overlay to release the page scroll lock.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      void navigateToSection(href.replace(/^#/, ''), true);
+    }));
   };
 
-  scrollToSectionRef.current = scrollToSection;
 
   const openAgentPortal = () => {
     window.location.assign(nexusLoginUrl);
@@ -392,7 +250,7 @@ export function Navbar() {
               <a 
                 href="#" 
                 className="logo-container-premium group"
-                onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'auto' }); }}
+                onClick={(e) => { e.preventDefault(); void navigateToSection('hero', true); }}
                 style={{
                   padding: isScrolled ? '4px 12px' : '6px 14px'
                 }}
