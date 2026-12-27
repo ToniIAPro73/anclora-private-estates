@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { headerCopy } from '../features/virtual-tour/header-copy';
 import { ensureLanguageResources } from '../i18n';
 import { buildMenuGroups } from './menuOverlayConfig';
 import { getDataLabPortalUrl, getNexusLoginUrl, getPartnerPortalUrl } from '../lib/privateAreaAccess';
@@ -9,6 +11,7 @@ import { PrivateEstatesLogo } from './PrivateEstatesLogo';
 export function Navbar() {
   const pendingScrollTargetKey = 'anclora:pending-scroll-target';
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeMenuGroup, setActiveMenuGroup] = useState<string | null>(null);
@@ -264,7 +267,7 @@ export function Navbar() {
           top = st.start + span * 0.42;
         } else {
           // Fallback if trigger is not available yet.
-          top = targetTop + window.innerHeight * 0.32;
+          top = targetTop - headerHeight - 10;
         }
       } else if (href === '#valuation') {
         // Center the valuation form card in visible viewport so bottom is never clipped.
@@ -343,6 +346,7 @@ export function Navbar() {
     | { type: 'link'; label: string; action: () => void }
     | { type: 'submenu'; id: string; label: string }
   > = [
+    { type: 'link', label: headerCopy(currentLang).entry, action: () => { setIsMenuOpen(false); navigate('/visita-virtual'); } },
     { type: 'link', label: t('nav.properties'), action: () => scrollToSection('#properties') },
     { type: 'link', label: t('menuOverlay.links.valuation'), action: () => scrollToSection('#valuation') },
     { type: 'submenu', id: 'invest', label: t('menuOverlay.groups.invest') },

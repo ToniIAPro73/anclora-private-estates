@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, Crosshair, Minus, Plus, RotateCcw, MessageSquare
 import { normalizeActiveLocale } from '../../lib/ancloraLanguageToggle'
 import { GlobalPreferencesTrigger } from '../../components/GlobalPreferencesTrigger'
 import { PrivateEstatesLogo } from '../../components/PrivateEstatesLogo'
+import { SectionScrollNavigation } from '../../components/SectionScrollNavigation'
+import { TOUR_SECTIONS } from '../../lib/sectionNavigation'
 import { headerCopy } from './header-copy'
 import { ensureLanguageResources } from '../../i18n'
 import { TOUR_STOPS, clampPan, nextView } from './tour'
@@ -118,11 +120,11 @@ export function VirtualTourPage() {
         </div>
       </header>
       <div className="vt-content">
-        <div className="vt-intro">
+        <section id="tour-hero" className="vt-intro">
           <div><p className="vt-kicker">{copy.eyebrow} · {tourLocation(language)}</p><h1>{copy.title}</h1><p className="vt-subtitle">{copy.subtitle}</p></div>
           <button type="button" className="btn-anclora-premium vt-consult" onClick={e => openContact(e.currentTarget)}><MessageSquare size={18} />{copy.consult}</button>
-        </div>
-        <div className="vt-viewer"><div ref={stage} className={'vt-stage' + (zoom > 1 ? ' vt-stage-zoomed' : '')} tabIndex={0}
+        </section>
+        <section id="tour-viewer" className="vt-viewer" aria-label={copy.views}><div ref={stage} className={'vt-stage' + (zoom > 1 ? ' vt-stage-zoomed' : '')} tabIndex={0}
           role="region" aria-label={stopNames[stopIndex] + ' · ' + tourDirection(view.direction, language)}
           onKeyDown={onKey} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
           onPointerCancel={() => { gesture.current = null }}
@@ -147,7 +149,8 @@ export function VirtualTourPage() {
             <button aria-label={copy.zoomIn} disabled={zoom >= 2.4} onClick={() => changeZoom(zoom + 0.4)}><Plus size={18} /></button>
             <button aria-label={copy.reset} onClick={resetLook}><RotateCcw size={16} /></button>
           </div>
-        </div>
+        </section>
+        <section id="tour-controls" className="vt-tour-controls">
         <div className="vt-controls">
           <section className="vt-stops" aria-label={copy.stops}>
             <p className="vt-kicker">{copy.stops}</p>
@@ -169,7 +172,9 @@ export function VirtualTourPage() {
           <p aria-live="polite"><Crosshair size={16} /> {stop.id} · {stopNames[stopIndex]} · {tourDirection(view.direction, language)}</p>
           <button disabled={stopIndex === TOUR_STOPS.length - 1} onClick={() => selectStop(stopIndex + 1)}>{copy.next}<ArrowRight size={17} /></button>
         </div>
+        </section>
       </div>
+      <div className="vt-scroll-navigation"><SectionScrollNavigation sections={TOUR_SECTIONS} /></div>
       {contactOpen && <TourContactDialog language={language} stop={stop.id} view={view.id} onClose={closeContact} />}
     </main>
   )

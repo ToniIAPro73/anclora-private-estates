@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MessageCircle, ChevronUp, ChevronDown } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
+import { SectionScrollNavigation } from './SectionScrollNavigation';
+import { HOME_SECTIONS, navigateToSection } from '../lib/sectionNavigation';
 
 interface FloatingControlsProps {
   onOpenCookieModal: () => void;
@@ -8,48 +9,7 @@ interface FloatingControlsProps {
 
 export function FloatingControls({ onOpenCookieModal }: FloatingControlsProps) {
   const { t, i18n } = useTranslation();
-  const [showScrollNav, setShowScrollNav] = useState(true);
-  const [showUpButton, setShowUpButton] = useState(false);
-  const [showDownButton, setShowDownButton] = useState(true);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrolled = window.scrollY;
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const upThreshold = Math.max(0, totalHeight * 0.3);
-      const downThreshold = Math.max(0, totalHeight * 0.7);
-      const nearBottom = scrolled >= totalHeight - 120;
-
-      // Hero/top: only down. Middle band: both. Bottom/footer: only up.
-      setShowScrollNav(totalHeight > 300);
-      setShowUpButton(scrolled >= upThreshold);
-      setShowDownButton(scrolled <= downThreshold && !nearBottom);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const scrollToBottom = () => {
-    const footer = document.querySelector('#footer') as HTMLElement | null;
-    if (footer) {
-      footer.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-  };
-
-  const scrollToContact = () => {
-    const element = document.querySelector('#contact');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const scrollToContact = () => { void navigateToSection('contact', true); };
 
   const contactLabelByLang: Record<string, string> = {
     es: 'CONTACTAR',
@@ -80,24 +40,7 @@ export function FloatingControls({ onOpenCookieModal }: FloatingControlsProps) {
       {/* Right Side: Scroll & Contact Stack */}
       <div className="floating-controls-right">
         {/* Scroll Navigation */}
-        <div className={`scroll-navigation ${showScrollNav ? 'visible' : ''}`}>
-          <button 
-            className={`btn-scroll ${!showUpButton ? 'hidden' : ''}`}
-            onClick={scrollToTop}
-            title={t('scroll.up')}
-            aria-label={t('scroll.up')}
-          >
-            <ChevronUp className="w-4 h-4" strokeWidth={2.5} />
-          </button>
-          <button 
-            className={`btn-scroll ${!showDownButton ? 'hidden' : ''}`}
-            onClick={scrollToBottom}
-            title={t('scroll.down')}
-            aria-label={t('scroll.down')}
-          >
-            <ChevronDown className="w-4 h-4" strokeWidth={2.5} />
-          </button>
-        </div>
+        <SectionScrollNavigation sections={HOME_SECTIONS} usePins />
         
         {/* Contact Button */}
         <button 

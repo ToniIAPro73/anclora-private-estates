@@ -183,3 +183,14 @@ body:has(.vt-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .vt-page *, .vt-page *::before, .vt-page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.vt-scroll-navigation {
+  position: fixed; right: 16px; bottom: 20px; z-index: 900;
+}
+.vt-scroll-navigation .scroll-navigation { pointer-events: auto; }
+.vt-tour-controls { min-height: calc(100dvh - 70px); padding-bottom: 20px; }
+@media (max-width: 767px) {
+  .vt-scroll-navigation { right: 8px; bottom: 12px; }
+  .vt-scroll-navigation .scroll-navigation { flex-direction: row; }
+  .vt-content { padding-bottom: 72px; }
+}

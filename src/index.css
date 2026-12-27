@@ -2020,4 +2020,38 @@
     }
   }
 
+  .premium-menu-header .premium-menu-brand {
+    width: min(200px, 38vw);
+    max-width: calc(100% - 150px);
+  }
+
+  .premium-menu-brand .premium-menu-brand-logo {
+    width: 100%;
+    height: auto;
+  }
+
+  .premium-menu-overlay {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (max-width: 768px) {
+    .floating-controls-right {
+      inset: auto 0 0;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 8px 12px;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      min-height: 64px;
+      background: var(--anclora-teal-dark);
+      border-top: 1px solid var(--border-gold);
+      pointer-events: auto;
+    }
+    .floating-controls-right .scroll-navigation { flex-direction: row; gap: 8px; }
+    .floating-controls-left { left: 12px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 1001; }
+    .premium-footer { padding-bottom: 76px; }
+  }
+
 }

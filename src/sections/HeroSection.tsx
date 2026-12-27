@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Map } from 'lucide-react';
+import { navigateToSection } from '../lib/sectionNavigation';
 import { headerCopy } from '../features/virtual-tour/header-copy';
 import '../features/virtual-tour/home-entry.css';
 
@@ -143,12 +144,7 @@ export function HeroSection() {
     };
   }, [isLowPerformanceMode]);
 
-  const scrollToPhilosophy = () => {
-    const element = document.querySelector('#philosophy');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const scrollToNextSection = () => { void navigateToSection('properties', true); };
 
   const handleSearch = () => {
     const element = document.querySelector('#properties');
@@ -283,7 +279,7 @@ export function HeroSection() {
 
       {/* Hero Down Indicator */}
       <button
-        onClick={scrollToPhilosophy}
+        onClick={scrollToNextSection}
         className="hero-down"
       >
         <span>{t('hero.discover')}</span>

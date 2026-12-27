@@ -366,11 +366,9 @@ function HomePage() {
       )}
       
       {/* Floating Controls - Only on home page */}
-      {showDeferredSections && (
-        <Suspense fallback={null}>
-          <FloatingControls onOpenCookieModal={() => setCookieModalOpen(true)} />
-        </Suspense>
-      )}
+      <Suspense fallback={null}>
+        <FloatingControls onOpenCookieModal={() => setCookieModalOpen(true)} />
+      </Suspense>
       
       <main className="relative">
         {/* Hero Section */}

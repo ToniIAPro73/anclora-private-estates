@@ -148,22 +148,23 @@ export function InvestmentSection() {
     <section
       ref={sectionRef}
       id="invest"
-      className="section-pinned bg-anclora-cream dark:bg-anclora-teal z-30"
+      className={`${isMobileLayout ? 'section-flowing' : 'section-pinned'} bg-anclora-cream dark:bg-anclora-teal z-30`}
     >
       {isMobileLayout ? (
-        <div className="relative h-auto px-5 pt-24 pb-10">
-          <div className="card-premium overflow-hidden mb-6">
+        <div className="relative h-auto px-5 pt-24 pb-10 min-[1025px]:grid min-[1025px]:grid-cols-[1fr_0.85fr] min-[1025px]:items-center min-[1025px]:gap-10 min-[1025px]:px-[6vw] min-[1025px]:pt-24">
+          <div className="card-premium overflow-hidden mb-6 min-[1025px]:mb-0">
             <img
               src="/images/aerial-coast.jpg"
               alt="Balearic Coastline"
-              className="w-full h-64 object-cover"
+              className="w-full h-64 object-cover min-[1025px]:h-[min(60vh,600px)]"
               loading="lazy"
               decoding="async"
             />
           </div>
 
+          <div>
           <span className="text-eyebrow block mb-3">{t('investment.eyebrow')}</span>
-          <h2 className="font-display text-4xl font-bold text-anclora-navy dark:text-anclora-cream leading-[1.06] mb-4">
+          <h2 className="font-display text-4xl min-[1025px]:text-[clamp(2rem,3vw,3rem)] font-bold text-anclora-navy dark:text-anclora-cream leading-[1.06] mb-4">
             {t('investment.title')}
           </h2>
           <p className="text-anclora-navy/75 dark:text-anclora-text-muted leading-relaxed mb-6">
@@ -191,6 +192,7 @@ export function InvestmentSection() {
             {t('investment.cta')}
             <ArrowRight className="w-4 h-4" />
           </button>
+          </div>
         </div>
       ) : (
         <>
