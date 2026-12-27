@@ -31,10 +31,10 @@ export function InvestmentSection() {
   const textPanelRef = useRef<HTMLDivElement>(null);
   const metricsRef = useRef<(HTMLDivElement | null)[]>([]);
   const ctaRef = useRef<HTMLButtonElement>(null);
-  const [isMobileLayout, setIsMobileLayout] = useState(() => window.innerWidth <= 1024);
+  const [isMobileLayout, setIsMobileLayout] = useState(() => window.innerWidth <= 1024 || window.innerHeight < 700);
 
   useEffect(() => {
-    const onResize = () => setIsMobileLayout(window.innerWidth <= 1024);
+    const onResize = () => setIsMobileLayout(window.innerWidth <= 1024 || window.innerHeight < 700);
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -207,45 +207,30 @@ export function InvestmentSection() {
             <div className="absolute inset-0 bg-gradient-to-r from-anclora-teal/40 dark:from-anclora-teal/40 via-transparent to-transparent" />
           </div>
 
-          {/* Right Text Panel */}
-          <div
-            ref={textPanelRef}
-            className="absolute left-[62vw] top-[16vh] w-[32vw]"
-          >
-            <span className="text-eyebrow block mb-4">{t('investment.eyebrow')}</span>
-            <h2 className="font-display text-4xl lg:text-5xl xl:text-6xl font-bold text-anclora-navy dark:text-anclora-cream leading-tight mb-6">
-              {t('investment.title')}
-            </h2>
-            <p className="text-anclora-navy/70 dark:text-anclora-text-muted leading-relaxed mb-6">
-              {t('investment.description')}
-            </p>
-
-            <div className="w-28 h-0.5 bg-anclora-gold mb-8" />
-          </div>
-
-          {/* Metrics Row */}
-          <div className="absolute left-[62vw] top-[62vh] w-[32vw]">
-            <div className="grid grid-cols-3 gap-4">
+          {/* Keep the text, metrics and action in one flow at every height. */}
+          <div className="absolute left-[62vw] top-[12vh] bottom-[10vh] w-[32vw] flex flex-col justify-center gap-5">
+            <div ref={textPanelRef}>
+              <span className="text-eyebrow block mb-3">{t('investment.eyebrow')}</span>
+              <h2 className="font-display text-[clamp(2rem,4vw,4.5rem)] font-bold text-anclora-navy dark:text-anclora-cream leading-[1.05] mb-4">
+                {t('investment.title')}
+              </h2>
+              <p className="text-anclora-navy/70 dark:text-anclora-text-muted leading-relaxed">
+                {t('investment.description')}
+              </p>
+              <div className="w-28 h-0.5 bg-anclora-gold mt-4" />
+            </div>
+            <div className="grid grid-cols-3 gap-3">
               {metrics.map((metric, index) => (
-                <div
-                  key={metric.labelKey}
-                  ref={(el) => { metricsRef.current[index] = el; }}
-                  className="text-center p-3 bg-anclora-teal-bg dark:bg-anclora-teal-bg/50 rounded-xl border border-anclora-navy/10 dark:border-white/10"
-                >
+                <div key={metric.labelKey} ref={(el) => { metricsRef.current[index] = el; }}
+                  className="text-center p-3 bg-anclora-teal-bg dark:bg-anclora-teal-bg/50 rounded-xl border border-anclora-navy/10 dark:border-white/10">
                   <metric.icon className="w-5 h-5 text-anclora-gold mx-auto mb-2" />
-                  <div className="font-display text-2xl lg:text-3xl font-bold text-anclora-gold mb-1">
-                    {metric.value}
-                  </div>
-                  <div className="text-xs text-anclora-text-muted leading-tight">
-                    {t(metric.labelKey)}
-                  </div>
+                  <div className="font-display text-2xl lg:text-3xl font-bold text-anclora-gold mb-1">{metric.value}</div>
+                  <div className="text-xs text-anclora-text-muted leading-tight">{t(metric.labelKey)}</div>
                 </div>
               ))}
             </div>
-
-            <button ref={ctaRef} className="mt-8 flex items-center gap-2 text-anclora-gold hover:text-anclora-gold-light transition-colors font-medium">
-              {t('investment.cta')}
-              <ArrowRight className="w-4 h-4" />
+            <button ref={ctaRef} className="flex items-center gap-2 text-anclora-gold hover:text-anclora-gold-light transition-colors font-medium">
+              {t('investment.cta')}<ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </>

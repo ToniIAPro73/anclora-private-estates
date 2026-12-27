@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Llegeix més",
     "title": "Insights de mercat.",
     "description": "Lectures breus sobre regulació, finançament i tendències de barris.",
     "article1": {

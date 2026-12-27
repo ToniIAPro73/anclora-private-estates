@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Read more",
     "title": "Market insights.",
     "description": "Short reads on regulation, financing, and neighborhood momentum.",
     "article1": {

@@ -354,16 +354,8 @@ export function Navbar() {
   return (
     <>
       <header 
-        className={`site-header fixed top-0 left-0 w-full z-[1000] transition-[all] [transition-duration:800ms] ${
-          isScrolled 
-            ? 'py-[10px] bg-[rgba(7,37,47,0.98)] border-b border-[var(--anclora-gold)]' 
-            : 'py-[20px] bg-[rgba(11,49,63,0.15)] border-b border-[rgba(255,255,255,0.05)]'
-        }`}
-        style={{ 
-          backdropFilter: 'blur(12px)',
-          transitionTimingFunction: 'cubic-bezier(0.19, 1, 0.22, 1)',
-          height: isScrolled ? '70px' : '90px'
-        }}
+        className={`site-header fixed top-0 left-0 w-full z-[1000] ${isScrolled ? 'site-header--scrolled' : ''}`}
+        style={{ height: isScrolled ? '70px' : '90px' }}
       >
         <div className="w-full h-full px-[5%] flex items-center">
           <div className="w-full flex items-center justify-between">
@@ -379,7 +371,7 @@ export function Navbar() {
                   <div className="absolute w-full h-[2px] bg-current -top-2 left-0" />
                   <div className="absolute w-full h-[2px] bg-current -bottom-2 left-0" />
                 </div>
-                <span className="text-[0.7rem] md:text-[0.75rem] font-bold tracking-[2px] uppercase">MENU</span>
+                <span className="text-[0.7rem] md:text-[0.75rem] font-bold tracking-[2px] uppercase">{t('menuOverlay.menuWord')}</span>
               </div>
 
               {/* Valuation Button */}
@@ -457,7 +449,7 @@ export function Navbar() {
         <div className="premium-menu-overlay" onClick={() => setIsMenuOpen(false)}>
           <div className="premium-menu-shell" onClick={(e) => e.stopPropagation()}>
             <div className="premium-menu-header">
-              <button className="premium-menu-close-trigger" onClick={() => setIsMenuOpen(false)} aria-label="Close menu">
+              <button className="premium-menu-close-trigger" onClick={() => setIsMenuOpen(false)} aria-label={t('menuOverlay.close')}>
                 <span className="premium-menu-close-icon" aria-hidden>
                   <i />
                   <i />
@@ -466,17 +458,11 @@ export function Navbar() {
               </button>
 
               <div className="premium-menu-brand">
-                <img
-                  src="/anclora-private-estates-texto.png"
-                  alt={t('menuOverlay.brand')}
-                  loading="eager"
-                  decoding="async"
-                  className="premium-menu-brand-logo"
-                />
+                <PrivateEstatesLogo className="premium-menu-brand-logo" />
               </div>
 
               <div className="premium-menu-header-meta">
-                <span className="premium-menu-current-lang" aria-label="Current language">
+                <span className="premium-menu-current-lang" aria-label={t('languageToggle.languageLabel')}>
                   {currentLangCode}
                 </span>
               </div>

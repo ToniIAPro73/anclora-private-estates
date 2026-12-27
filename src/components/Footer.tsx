@@ -67,8 +67,8 @@ export function Footer() {
         <div className="footer-brand-column">
           <div className="footer-logo-container">
             <img 
-              src="/anclora-group.png" 
-              alt="Anclora Group" 
+              src="/logos/anclora-private-estates.webp" 
+              alt="Anclora" 
               className="footer-logo-premium"
             />
           </div>

@@ -13,25 +13,20 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    // Check localStorage first
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('anclora-theme') as Theme;
-      if (saved) return saved;
-      
-      // Check system preference
-      if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-        return 'light';
-      }
+      const preference = localStorage.getItem('anclora-theme-preference')
+      if (preference === 'light' || preference === 'dark') return preference
     }
     return 'dark';
   });
 
   useEffect(() => {
     // Save to localStorage
-    localStorage.setItem('anclora-theme', theme);
+    localStorage.setItem('anclora-theme-preference', theme);
     
     // Apply theme to document
     const root = document.documentElement;
+    root.dataset.theme = theme;
     if (theme === 'light') {
       root.classList.add('light');
       root.classList.remove('dark');

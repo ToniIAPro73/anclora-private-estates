@@ -132,7 +132,7 @@ export function InsightsSection() {
                     {t(article.subtitleKey)}
                   </p>
                   <div className="mt-4 flex items-center gap-1 text-anclora-gold text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                    Read more
+                    {t('insights.readMore')}
                     <ArrowRight className="w-4 h-4" />
                   </div>
                 </div>

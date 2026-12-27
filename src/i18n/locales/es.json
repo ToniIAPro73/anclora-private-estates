@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Leer más",
     "title": "Insights de mercado.",
     "description": "Lecturas breves sobre regulación, financiación y tendencias de barrios.",
     "article1": {

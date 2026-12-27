@@ -9,6 +9,7 @@ import { PrivateEstatesLogo } from '../../components/PrivateEstatesLogo'
 import { headerCopy } from './header-copy'
 import { ensureLanguageResources } from '../../i18n'
 import { TOUR_STOPS, clampPan, nextView } from './tour'
+import { tourLocation, tourDirection } from './localization'
 import { tourCopy } from './copy'
 import { TourContactDialog } from './TourContactDialog'
 import './virtual-tour.css'
@@ -100,7 +101,7 @@ export function VirtualTourPage() {
 
   return (
     <main className="vt-page">
-      <header className={`site-header vt-header ${headerScrolled ? 'vt-header-scrolled' : ''}`}>
+      <header className={`site-header vt-header ${headerScrolled ? 'site-header--scrolled vt-header-scrolled' : ''}`}>
         <div className="vt-header-left">
           <Link to="/" className="btn-anclora-premium vt-exit"><DoorOpen aria-hidden="true" />{headerCopy(language).exit}</Link>
         </div>
@@ -118,16 +119,16 @@ export function VirtualTourPage() {
       </header>
       <div className="vt-content">
         <div className="vt-intro">
-          <div><p className="vt-kicker">{copy.eyebrow} · Mallorca</p><h1>{copy.title}</h1><p className="vt-subtitle">{copy.subtitle}</p></div>
+          <div><p className="vt-kicker">{copy.eyebrow} · {tourLocation(language)}</p><h1>{copy.title}</h1><p className="vt-subtitle">{copy.subtitle}</p></div>
           <button type="button" className="btn-anclora-premium vt-consult" onClick={e => openContact(e.currentTarget)}><MessageSquare size={18} />{copy.consult}</button>
         </div>
         <div className="vt-viewer"><div ref={stage} className={'vt-stage' + (zoom > 1 ? ' vt-stage-zoomed' : '')} tabIndex={0}
-          role="region" aria-label={stopNames[stopIndex] + ' · ' + view.direction}
+          role="region" aria-label={stopNames[stopIndex] + ' · ' + tourDirection(view.direction, language)}
           onKeyDown={onKey} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
           onPointerCancel={() => { gesture.current = null }}
           onDoubleClick={e => { if (!(e.target as HTMLElement).closest('button')) changeZoom(zoom === 1 ? 1.6 : 1) }}>
           <div className="vt-image-layer" style={{ transform: `translate(${pan.x}%, ${pan.y}%) scale(${zoom})` }}>
-            {!imageError && <img key={view.src + imageVersion} src={view.src} alt={stopNames[stopIndex] + ' · ' + view.direction}
+            {!imageError && <img key={view.src + imageVersion} src={view.src} alt={stopNames[stopIndex] + ' · ' + tourDirection(view.direction, language)}
               draggable={false} onError={() => setImageError(true)} />}
             {!imageError && view.consultation && (
               <button type="button" className="vt-hotspot" style={{ left: view.consultation.x + '%', top: view.consultation.y + '%' }}
@@ -159,13 +160,13 @@ export function VirtualTourPage() {
           <section className="vt-views" aria-label={copy.views}>
             <p className="vt-kicker">{copy.views}</p>
             <div className="vt-view-list">{stop.views.map((item, index) => (
-              <button key={item.id} aria-pressed={index === viewIndex} onClick={() => selectView(index)}>{item.direction}</button>
+              <button key={item.id} aria-pressed={index === viewIndex} onClick={() => selectView(index)}>{tourDirection(item.direction, language)}</button>
             ))}</div>
           </section>
         </div>
         <div className="vt-footer-nav">
           <button disabled={stopIndex === 0} onClick={() => selectStop(stopIndex - 1)}><ArrowLeft size={17} />{copy.previous}</button>
-          <p aria-live="polite"><Crosshair size={16} /> {stop.id} · {stopNames[stopIndex]} · {view.direction}</p>
+          <p aria-live="polite"><Crosshair size={16} /> {stop.id} · {stopNames[stopIndex]} · {tourDirection(view.direction, language)}</p>
           <button disabled={stopIndex === TOUR_STOPS.length - 1} onClick={() => selectStop(stopIndex + 1)}>{copy.next}<ArrowRight size={17} /></button>
         </div>
       </div>

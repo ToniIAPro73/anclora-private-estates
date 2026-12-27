@@ -48,6 +48,7 @@
 
     --font-display: "Cardo", Georgia, serif;
     --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --font-body: var(--font-sans);
     --font-accent: "Fraunces", Georgia, serif;
 
     --background: #07252f;
@@ -208,8 +209,15 @@
 
 @layer components {
   .site-header {
+    background: var(--anclora-teal-primary);
+    border-bottom: 1px solid rgba(255,255,255,.05);
     backdrop-filter: blur(12px);
     transition: var(--transition-premium);
+  }
+
+  .site-header--scrolled {
+    background: var(--anclora-teal-dark);
+    border-bottom-color: var(--anclora-gold);
   }
 
   .btn-anclora-premium {

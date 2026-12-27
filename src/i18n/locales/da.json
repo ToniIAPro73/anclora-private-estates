@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Læs mere",
     "title": "Markedsinsights.",
     "description": "Korte artikler om regulering, finansiering og bydelsudvikling.",
     "article1": {

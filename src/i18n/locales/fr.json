@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Lire la suite",
     "title": "Insights de marché.",
     "description": "Lectures courtes sur la réglementation, le financement et les dynamiques de quartier.",
     "article1": {

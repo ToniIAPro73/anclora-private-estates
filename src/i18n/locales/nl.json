@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Lees meer",
     "title": "Marktinzichten.",
     "description": "Korte artikelen over regelgeving, financiering en buurtontwikkelingen.",
     "article1": {

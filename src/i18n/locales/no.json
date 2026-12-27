@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Les mer",
     "title": "Markedsinnsikt.",
     "description": "Korte artikler om regulering, finansiering og bydelsutviklingen.",
     "article1": {

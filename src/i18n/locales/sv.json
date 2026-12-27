@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Läs mer",
     "title": "Marknadsinsikter.",
     "description": "Kortläsningar om reglering, finansiering och stadsdelsutveckling.",
     "article1": {

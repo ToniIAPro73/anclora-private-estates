@@ -93,6 +93,7 @@
     }
   },
   "insights": {
+    "readMore": "Weiterlesen",
     "title": "Markteinblicke.",
     "description": "Kurze Lesetipps zu Vorschriften, Finanzierung und Quartierstrends.",
     "article1": {

@@ -1,5 +1,5 @@
-import { normalizeActiveLocale } from '../../lib/ancloraLanguageToggle'
-import type { ActiveAncloraLocale } from '../../lib/ancloraLanguageToggle'
+import { normalizeActiveLocale } from '../../lib/ancloraLanguageToggle.ts'
+import type { ActiveAncloraLocale } from '../../lib/ancloraLanguageToggle.ts'
 
 const labels: Record<ActiveAncloraLocale, { entry: string; exit: string }> = {
   es: { entry: 'Visita virtual', exit: 'Salir de la visita' },
