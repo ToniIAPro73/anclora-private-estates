@@ -9,7 +9,7 @@ import { PrivateEstatesLogo } from '../../components/PrivateEstatesLogo'
 import { headerCopy } from './header-copy'
 import { ensureLanguageResources } from '../../i18n'
 import { TOUR_STOPS, clampPan, nextView } from './tour'
-import { tourLocation, tourViewLabel, tourWalkCopy } from './localization'
+import { tourInteriorStops, tourLocation, tourViewLabel, tourWalkCopy } from './localization'
 import { tourCopy } from './copy'
 import { TourContactDialog } from './TourContactDialog'
 import './virtual-tour.css'
@@ -25,6 +25,16 @@ const WALK_SEGMENTS: Record<number, { src: string; poster: string; target: numbe
     poster: '/virtual-tour/recorrido-01/R01_P02_C_000_blender_ia.jpg',
     target: 2,
   },
+  3: {
+    src: '/virtual-tour/recorrido-02/p04-to-p05.mp4',
+    poster: '/virtual-tour/recorrido-02/R02_P04_C_000_blender_ia.jpg',
+    target: 4,
+  },
+  4: {
+    src: '/virtual-tour/recorrido-02/p05-to-p06.mp4',
+    poster: '/virtual-tour/recorrido-02/R02_P05_Zaguan_Int_blender_ia.jpg',
+    target: 5,
+  },
 }
 
 export function VirtualTourPage() {
@@ -32,7 +42,7 @@ export function VirtualTourPage() {
   const language = normalizeActiveLocale(i18n.resolvedLanguage ?? i18n.language) ?? 'es'
   const copy = tourCopy(language)
   const walkCopy = tourWalkCopy(language)
-  const stopNames = [copy.start, copy.middle, copy.terrace]
+  const stopNames = [copy.start, copy.middle, copy.terrace, ...tourInteriorStops(language)]
   const [stopIndex, setStopIndex] = useState(0)
   const [viewIndex, setViewIndex] = useState(TOUR_STOPS[0].defaultView)
   const [zoom, setZoom] = useState(1)
@@ -40,7 +50,13 @@ export function VirtualTourPage() {
   const [walkTarget, setWalkTarget] = useState<number | null>(null)
   const isWalking = walkTarget !== null
   const activeWalk = stopIndex in WALK_SEGMENTS ? WALK_SEGMENTS[stopIndex] : null
-  const walkLabel = stopIndex === 0 ? walkCopy.walkForward : walkCopy.walkToTerrace
+  const walkLabel = stopIndex === 0
+    ? walkCopy.walkForward
+    : stopIndex === 1
+      ? walkCopy.walkToTerrace
+      : stopIndex === 3
+        ? walkCopy.enterVestibule
+        : walkCopy.enterOffice
   const [contactOpen, setContactOpen] = useState(false)
   const [imageError, setImageError] = useState(false)
   const [imageVersion, setImageVersion] = useState(0)
@@ -215,12 +231,17 @@ export function VirtualTourPage() {
                     {imageError && <div className="vt-image-error" role="alert"><p>{copy.imageError}</p>
                       <button onClick={() => { setImageError(false); setImageVersion(v => v + 1) }}>{copy.reset}</button></div>}
                     <div className="vt-stage-index" aria-hidden="true">{stopIndex + 1} <span> / {TOUR_STOPS.length}</span></div>
-                    {activeWalk && (
+                    {activeWalk ? (
                       <button type="button" className="vt-walk-trigger" onClick={startWalk}>
                         <Play size={14} fill="currentColor" aria-hidden="true" />
                         <span>{walkLabel}</span>
                       </button>
-                    )}
+                    ) : stopIndex === 2 ? (
+                      <button type="button" className="vt-walk-trigger" onClick={() => selectStop(3)}>
+                        <span>{walkCopy.goToEntrance}</span>
+                        <ChevronRight size={15} strokeWidth={2.5} aria-hidden="true" />
+                      </button>
+                    ) : null}
                     <div className="vt-zoom-controls">
                       <button aria-label={copy.zoomOut} disabled={zoom <= 1} onClick={() => changeZoom(zoom - 0.4)}><Minus size={18} /></button>
                       <span>{Math.round(zoom * 100)}%</span>

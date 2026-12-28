@@ -4,9 +4,9 @@ import { existsSync } from 'node:fs';
 import { TOUR_STOPS, clampPan, nextView } from '../src/features/virtual-tour/tour.ts';
 import { buildInquiryPayload } from '../src/features/virtual-tour/intake.ts';
 
-test('the exterior contains the ten approved images', () => {
-  assert.deepEqual(TOUR_STOPS.map(stop => stop.id), ['P01', 'P02', 'P03']);
-  assert.equal(TOUR_STOPS.flatMap(stop => stop.views).length, 10);
+test('the virtual tour contains all 6 stops and 17 approved images', () => {
+  assert.deepEqual(TOUR_STOPS.map(stop => stop.id), ['P01', 'P02', 'P03', 'P04', 'P05', 'P06']);
+  assert.equal(TOUR_STOPS.flatMap(stop => stop.views).length, 17);
   for (const stop of TOUR_STOPS) {
     for (const view of stop.views) assert.ok(existsSync('public' + view.src), view.src);
   }
