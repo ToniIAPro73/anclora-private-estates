@@ -14,8 +14,18 @@ import { tourCopy } from './copy'
 import { TourContactDialog } from './TourContactDialog'
 import './virtual-tour.css'
 
-const WALK_VIDEO_SRC = '/virtual-tour/recorrido-01/p01-to-p02.mp4'
-const WALK_VIDEO_POSTER = '/virtual-tour/recorrido-01/R01_P01_C_000_blender_ia.jpg'
+const WALK_SEGMENTS: Record<number, { src: string; poster: string; target: number }> = {
+  0: {
+    src: '/virtual-tour/recorrido-01/p01-to-p02.mp4',
+    poster: '/virtual-tour/recorrido-01/R01_P01_C_000_blender_ia.jpg',
+    target: 1,
+  },
+  1: {
+    src: '/virtual-tour/recorrido-01/p02-to-p03.mp4',
+    poster: '/virtual-tour/recorrido-01/R01_P02_C_000_blender_ia.jpg',
+    target: 2,
+  },
+}
 
 export function VirtualTourPage() {
   const { i18n } = useTranslation()
@@ -27,7 +37,10 @@ export function VirtualTourPage() {
   const [viewIndex, setViewIndex] = useState(TOUR_STOPS[0].defaultView)
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
-  const [isWalking, setIsWalking] = useState(false)
+  const [walkTarget, setWalkTarget] = useState<number | null>(null)
+  const isWalking = walkTarget !== null
+  const activeWalk = stopIndex in WALK_SEGMENTS ? WALK_SEGMENTS[stopIndex] : null
+  const walkLabel = stopIndex === 0 ? walkCopy.walkForward : walkCopy.walkToTerrace
   const [contactOpen, setContactOpen] = useState(false)
   const [imageError, setImageError] = useState(false)
   const [imageVersion, setImageVersion] = useState(0)
@@ -50,28 +63,33 @@ export function VirtualTourPage() {
 
   function resetLook() { setZoom(1); setPan({ x: 0, y: 0 }); gesture.current = null }
   function finishWalk() {
-    setIsWalking(false)
-    setStopIndex(1)
-    setViewIndex(TOUR_STOPS[1].defaultView)
+    const nextStop = walkTarget ?? activeWalk?.target ?? 1
+    setWalkTarget(null)
+    setStopIndex(nextStop)
+    setViewIndex(TOUR_STOPS[nextStop].defaultView)
     setImageError(false)
     resetLook()
   }
   function startWalk() {
+    if (!activeWalk) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      finishWalk()
+      setStopIndex(activeWalk.target)
+      setViewIndex(TOUR_STOPS[activeWalk.target].defaultView)
+      setImageError(false)
+      resetLook()
       return
     }
     resetLook()
-    setIsWalking(true)
+    setWalkTarget(activeWalk.target)
   }
   function selectStop(index: number) {
     if (index < 0 || index >= TOUR_STOPS.length) return
-    setIsWalking(false)
+    setWalkTarget(null)
     setStopIndex(index); setViewIndex(TOUR_STOPS[index].defaultView)
     setImageError(false); resetLook()
   }
   function selectView(index: number) {
-    setIsWalking(false)
+    setWalkTarget(null)
     setViewIndex(nextView(index, 0, stop.views.length)); setImageError(false); resetLook()
   }
   function changeZoom(value: number) {
@@ -164,12 +182,13 @@ export function VirtualTourPage() {
                 onKeyDown={onKey} onPointerDown={isWalking ? undefined : pointerDown} onPointerMove={isWalking ? undefined : pointerMove} onPointerUp={isWalking ? undefined : pointerUp}
                 onPointerCancel={() => { gesture.current = null }}
                 onDoubleClick={e => { if (!isWalking && !(e.target as HTMLElement).closest('button')) changeZoom(zoom === 1 ? 1.6 : 1) }}>
-                {isWalking ? (
+                {isWalking && activeWalk ? (
                   <>
                     <video
+                      key={activeWalk.src}
                       className="vt-walk-video"
-                      src={WALK_VIDEO_SRC}
-                      poster={WALK_VIDEO_POSTER}
+                      src={activeWalk.src}
+                      poster={activeWalk.poster}
                       autoPlay
                       muted
                       playsInline
@@ -196,10 +215,10 @@ export function VirtualTourPage() {
                     {imageError && <div className="vt-image-error" role="alert"><p>{copy.imageError}</p>
                       <button onClick={() => { setImageError(false); setImageVersion(v => v + 1) }}>{copy.reset}</button></div>}
                     <div className="vt-stage-index" aria-hidden="true">{stopIndex + 1} <span> / {TOUR_STOPS.length}</span></div>
-                    {stopIndex === 0 && (
+                    {activeWalk && (
                       <button type="button" className="vt-walk-trigger" onClick={startWalk}>
                         <Play size={14} fill="currentColor" aria-hidden="true" />
-                        <span>{walkCopy.walkForward}</span>
+                        <span>{walkLabel}</span>
                       </button>
                     )}
                     <div className="vt-zoom-controls">

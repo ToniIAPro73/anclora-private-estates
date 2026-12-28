@@ -65,18 +65,18 @@ export function tourViewLabel(viewId: string, language: string) {
   return viewLabelRows[locale].split('|')[index] ?? viewId
 }
 
-const walkActions: Record<ActiveAncloraLocale, { walkForward: string; skip: string }> = {
-  es: { walkForward: 'Avanzar por el camino', skip: 'Saltar' },
-  ca: { walkForward: 'Avançar pel camí', skip: 'Saltar' },
-  en: { walkForward: 'Walk along the path', skip: 'Skip' },
-  de: { walkForward: 'Den Weg entlanggehen', skip: 'Überspringen' },
-  fr: { walkForward: 'Avancer sur le chemin', skip: 'Passer' },
-  it: { walkForward: 'Avanza lungo il sentiero', skip: 'Salta' },
-  sv: { walkForward: 'Gå längs stigen', skip: 'Hoppa över' },
-  da: { walkForward: 'Gå ad stien', skip: 'Spring over' },
-  nl: { walkForward: 'Loop over het pad', skip: 'Overslaan' },
-  no: { walkForward: 'Gå langs stien', skip: 'Hopp over' },
-  pt: { walkForward: 'Avançar pelo caminho', skip: 'Saltar' },
+const walkActions: Record<ActiveAncloraLocale, { walkForward: string; walkToTerrace: string; skip: string }> = {
+  es: { walkForward: 'Avanzar por el camino', walkToTerrace: 'Avanzar a la terraza', skip: 'Saltar' },
+  ca: { walkForward: 'Avançar pel camí', walkToTerrace: 'Avançar a la terrassa', skip: 'Saltar' },
+  en: { walkForward: 'Walk along the path', walkToTerrace: 'Walk to the terrace', skip: 'Skip' },
+  de: { walkForward: 'Den Weg entlanggehen', walkToTerrace: 'Zur Terrasse gehen', skip: 'Überspringen' },
+  fr: { walkForward: 'Avancer sur le chemin', walkToTerrace: 'Avancer vers la terrasse', skip: 'Passer' },
+  it: { walkForward: 'Avanza lungo il sentiero', walkToTerrace: 'Avanza verso la terrazza', skip: 'Salta' },
+  sv: { walkForward: 'Gå längs stigen', walkToTerrace: 'Gå till terrassen', skip: 'Hoppa över' },
+  da: { walkForward: 'Gå ad stien', walkToTerrace: 'Gå til terrassen', skip: 'Spring over' },
+  nl: { walkForward: 'Loop over het pad', walkToTerrace: 'Loop naar het terras', skip: 'Overslaan' },
+  no: { walkForward: 'Gå langs stien', walkToTerrace: 'Gå til terrassen', skip: 'Hopp over' },
+  pt: { walkForward: 'Avançar pelo caminho', walkToTerrace: 'Avançar para o terraço', skip: 'Saltar' },
 }
 
 export function tourWalkCopy(language: string) {
