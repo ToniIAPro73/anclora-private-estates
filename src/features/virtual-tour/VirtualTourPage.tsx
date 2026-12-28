@@ -2,27 +2,32 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronLeft, ChevronRight, Crosshair, Minus, Plus, RotateCcw, MessageSquare, DoorOpen } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Crosshair, Minus, Plus, RotateCcw, MessageSquare, DoorOpen, Play } from 'lucide-react'
 import { normalizeActiveLocale } from '../../lib/ancloraLanguageToggle'
 import { GlobalPreferencesTrigger } from '../../components/GlobalPreferencesTrigger'
 import { PrivateEstatesLogo } from '../../components/PrivateEstatesLogo'
 import { headerCopy } from './header-copy'
 import { ensureLanguageResources } from '../../i18n'
 import { TOUR_STOPS, clampPan, nextView } from './tour'
-import { tourLocation, tourDirection } from './localization'
+import { tourLocation, tourViewLabel, tourWalkCopy } from './localization'
 import { tourCopy } from './copy'
 import { TourContactDialog } from './TourContactDialog'
 import './virtual-tour.css'
+
+const WALK_VIDEO_SRC = '/virtual-tour/recorrido-01/p01-to-p02.mp4'
+const WALK_VIDEO_POSTER = '/virtual-tour/recorrido-01/R01_P01_C_000_blender_ia.jpg'
 
 export function VirtualTourPage() {
   const { i18n } = useTranslation()
   const language = normalizeActiveLocale(i18n.resolvedLanguage ?? i18n.language) ?? 'es'
   const copy = tourCopy(language)
+  const walkCopy = tourWalkCopy(language)
   const stopNames = [copy.start, copy.middle, copy.terrace]
   const [stopIndex, setStopIndex] = useState(0)
   const [viewIndex, setViewIndex] = useState(TOUR_STOPS[0].defaultView)
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [isWalking, setIsWalking] = useState(false)
   const [contactOpen, setContactOpen] = useState(false)
   const [imageError, setImageError] = useState(false)
   const [imageVersion, setImageVersion] = useState(0)
@@ -44,12 +49,29 @@ export function VirtualTourPage() {
   }, [stop, stopIndex, viewIndex])
 
   function resetLook() { setZoom(1); setPan({ x: 0, y: 0 }); gesture.current = null }
+  function finishWalk() {
+    setIsWalking(false)
+    setStopIndex(1)
+    setViewIndex(TOUR_STOPS[1].defaultView)
+    setImageError(false)
+    resetLook()
+  }
+  function startWalk() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finishWalk()
+      return
+    }
+    resetLook()
+    setIsWalking(true)
+  }
   function selectStop(index: number) {
     if (index < 0 || index >= TOUR_STOPS.length) return
+    setIsWalking(false)
     setStopIndex(index); setViewIndex(TOUR_STOPS[index].defaultView)
     setImageError(false); resetLook()
   }
   function selectView(index: number) {
+    setIsWalking(false)
     setViewIndex(nextView(index, 0, stop.views.length)); setImageError(false); resetLook()
   }
   function changeZoom(value: number) {
@@ -62,6 +84,7 @@ export function VirtualTourPage() {
     requestAnimationFrame(() => trigger.current?.focus())
   }
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape' && isWalking) { event.preventDefault(); finishWalk(); return }
     if (event.target !== event.currentTarget) return
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault(); selectView(nextView(viewIndex, event.key === 'ArrowLeft' ? -1 : 1, stop.views.length))
@@ -119,52 +142,79 @@ export function VirtualTourPage() {
             <p className="vt-kicker">{copy.stops}</p>
             <div className="vt-stop-list">{TOUR_STOPS.map((item, index) => (
               <button key={item.id} aria-current={index === stopIndex ? 'step' : undefined} onClick={() => selectStop(index)}>
-                <span>{item.id}</span>{stopNames[index]}
+                {stopNames[index]}
               </button>
             ))}</div>
           </aside>
           <section id="tour-viewer" className="vt-viewer" aria-label={copy.views}>
-            <p className="vt-indicator" aria-live="polite"><Crosshair size={16} /> {stop.id} · {stopNames[stopIndex]} · {tourDirection(view.direction, language)}</p>
+            <p className="vt-indicator" aria-live="polite"><Crosshair size={16} /> {stopNames[stopIndex]} · {tourViewLabel(view.id, language)}</p>
             <div className="vt-stage-wrap">
               <button
                 type="button"
                 className="btn-scroll vt-nav-arrow vt-nav-arrow--prev"
-                disabled={viewIndex === 0}
+                disabled={isWalking || viewIndex === 0}
                 aria-label={copy.previous}
                 title={copy.previous}
                 onClick={() => selectView(viewIndex - 1)}
               >
                 <ChevronLeft size={18} strokeWidth={2.5} />
               </button>
-              <div ref={stage} className={'vt-stage' + (zoom > 1 ? ' vt-stage-zoomed' : '')} tabIndex={0}
-                role="region" aria-label={stopNames[stopIndex] + ' · ' + tourDirection(view.direction, language)}
-                onKeyDown={onKey} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
+              <div ref={stage} className={'vt-stage' + (zoom > 1 && !isWalking ? ' vt-stage-zoomed' : '')} tabIndex={0}
+                role="region" aria-label={stopNames[stopIndex] + ' · ' + tourViewLabel(view.id, language)}
+                onKeyDown={onKey} onPointerDown={isWalking ? undefined : pointerDown} onPointerMove={isWalking ? undefined : pointerMove} onPointerUp={isWalking ? undefined : pointerUp}
                 onPointerCancel={() => { gesture.current = null }}
-                onDoubleClick={e => { if (!(e.target as HTMLElement).closest('button')) changeZoom(zoom === 1 ? 1.6 : 1) }}>
-                <div className="vt-image-layer" style={{ transform: `translate(${pan.x}%, ${pan.y}%) scale(${zoom})` }}>
-                  {!imageError && <img key={view.src + imageVersion} src={view.src} alt={stopNames[stopIndex] + ' · ' + tourDirection(view.direction, language)}
-                    draggable={false} onError={() => setImageError(true)} />}
-                  {!imageError && view.consultation && (
-                    <button type="button" className="vt-hotspot" style={{ left: view.consultation.x + '%', top: view.consultation.y + '%' }}
-                      aria-label={copy.consult} onClick={e => openContact(e.currentTarget)}>
-                      <span><MessageSquare size={19} /></span>
+                onDoubleClick={e => { if (!isWalking && !(e.target as HTMLElement).closest('button')) changeZoom(zoom === 1 ? 1.6 : 1) }}>
+                {isWalking ? (
+                  <>
+                    <video
+                      className="vt-walk-video"
+                      src={WALK_VIDEO_SRC}
+                      poster={WALK_VIDEO_POSTER}
+                      autoPlay
+                      muted
+                      playsInline
+                      preload="auto"
+                      onEnded={finishWalk}
+                      onError={finishWalk}
+                    />
+                    <button type="button" className="vt-walk-skip" onClick={finishWalk}>
+                      {walkCopy.skip}
                     </button>
-                  )}
-                </div>
-                {imageError && <div className="vt-image-error" role="alert"><p>{copy.imageError}</p>
-                  <button onClick={() => { setImageError(false); setImageVersion(v => v + 1) }}>{copy.reset}</button></div>}
-                <div className="vt-stage-index" aria-hidden="true">{stop.id} <span> / 03</span></div>
-                <div className="vt-zoom-controls">
-                  <button aria-label={copy.zoomOut} disabled={zoom <= 1} onClick={() => changeZoom(zoom - 0.4)}><Minus size={18} /></button>
-                  <span>{Math.round(zoom * 100)}%</span>
-                  <button aria-label={copy.zoomIn} disabled={zoom >= 2.4} onClick={() => changeZoom(zoom + 0.4)}><Plus size={18} /></button>
-                  <button aria-label={copy.reset} onClick={resetLook}><RotateCcw size={16} /></button>
-                </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="vt-image-layer" style={{ transform: `translate(${pan.x}%, ${pan.y}%) scale(${zoom})` }}>
+                      {!imageError && <img key={view.src + imageVersion} src={view.src} alt={stopNames[stopIndex] + ' · ' + tourViewLabel(view.id, language)}
+                        draggable={false} onError={() => setImageError(true)} />}
+                      {!imageError && view.consultation && (
+                        <button type="button" className="vt-hotspot" style={{ left: view.consultation.x + '%', top: view.consultation.y + '%' }}
+                          aria-label={copy.consult} onClick={e => openContact(e.currentTarget)}>
+                          <span><MessageSquare size={19} /></span>
+                        </button>
+                      )}
+                    </div>
+                    {imageError && <div className="vt-image-error" role="alert"><p>{copy.imageError}</p>
+                      <button onClick={() => { setImageError(false); setImageVersion(v => v + 1) }}>{copy.reset}</button></div>}
+                    <div className="vt-stage-index" aria-hidden="true">{stopIndex + 1} <span> / {TOUR_STOPS.length}</span></div>
+                    {stopIndex === 0 && (
+                      <button type="button" className="vt-walk-trigger" onClick={startWalk}>
+                        <Play size={14} fill="currentColor" aria-hidden="true" />
+                        <span>{walkCopy.walkForward}</span>
+                      </button>
+                    )}
+                    <div className="vt-zoom-controls">
+                      <button aria-label={copy.zoomOut} disabled={zoom <= 1} onClick={() => changeZoom(zoom - 0.4)}><Minus size={18} /></button>
+                      <span>{Math.round(zoom * 100)}%</span>
+                      <button aria-label={copy.zoomIn} disabled={zoom >= 2.4} onClick={() => changeZoom(zoom + 0.4)}><Plus size={18} /></button>
+                      <button aria-label={copy.reset} onClick={resetLook}><RotateCcw size={16} /></button>
+                    </div>
+                  </>
+                )}
               </div>
               <button
                 type="button"
                 className="btn-scroll vt-nav-arrow vt-nav-arrow--next"
-                disabled={viewIndex === stop.views.length - 1}
+                disabled={isWalking || viewIndex === stop.views.length - 1}
                 aria-label={copy.next}
                 title={copy.next}
                 onClick={() => selectView(viewIndex + 1)}
@@ -176,7 +226,7 @@ export function VirtualTourPage() {
           <aside className="vt-views" aria-label={copy.views}>
             <p className="vt-kicker">{copy.views}</p>
             <div className="vt-view-list">{stop.views.map((item, index) => (
-              <button key={item.id} aria-pressed={index === viewIndex} onClick={() => selectView(index)}>{tourDirection(item.direction, language)}</button>
+              <button key={item.id} aria-pressed={index === viewIndex} onClick={() => selectView(index)}>{tourViewLabel(item.id, language)}</button>
             ))}</div>
           </aside>
         </div>
